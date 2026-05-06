@@ -1,0 +1,10 @@
+# Autonomous Robot Grid Navigator
+
+A Spring Boot REST service that executes a sequence of motion commands for a robot navigating a rectangular grid with obstacles. The grid is `W × H` with `(0, 0)` at the bottom-left and `(W − 1, H − 1)` at the top-right. The robot has a position `(x, y)` and a cardinal direction (`N`, `E`, `S`, `W`) and accepts three commands: `F` advances one cell forward, `L` turns 90° counter-clockwise, `R` turns 90° clockwise. Execution halts the moment a forward step would leave the grid or hit an obstacle. The service returns the robot's final pose and a status — `SUCCESS` if every command ran, `STOPPED_BY_OBSTACLE` if an obstacle blocked the next step, or `STOPPED_BY_BOUNDARY` if the next step would leave the grid.
+
+## Build and run
+
+```bash
+./mvnw clean verify       # compile, run all tests
+./mvnw spring-boot:run    # start on http://localhost:8080
+```
