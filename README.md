@@ -8,3 +8,16 @@ A Spring Boot REST service that executes a sequence of motion commands for a rob
 ./mvnw clean verify       # compile, run all tests
 ./mvnw spring-boot:run    # start on http://localhost:8080
 ```
+
+## Project layout
+
+```
+src/main/java/dev/duscob/robotnav/
+├── RobotNavApplication.java       # @SpringBootApplication entry point
+└── domain/
+    ├── Direction.java             # enum N/E/S/W with dx/dy + turns
+    ├── Position.java              # record(x, y)
+    ├── Robot.java                 # record(Position, Direction)
+    ├── Grid.java                  # record(width, height, Set<Position>)
+    └── NavigationStatus.java      # enum SUCCESS / STOPPED_BY_*
+```
