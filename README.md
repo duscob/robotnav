@@ -15,11 +15,18 @@ A Spring Boot REST service that executes a sequence of motion commands for a rob
 
 Each command (`F`, `L`, `R`) is a class implementing a one-method `Command` interface. `CommandParser` maps a character to the corresponding command implementation. Adding a new command — for example `B` for backward, diagonal moves, or `J` for jump-two-cells — requires a new class and a single `case` in the parser. No other layer needs to change.
 
+### Validation
+
+`NavigationService` rejects requests that violate domain rules — non-positive grid dimensions, an obstacle declared outside the grid, a starting position out of grid, or a starting position on an obstacle — by throwing `IllegalArgumentException` from the service.
+
 ## Project layout
 
 ```
 src/main/java/dev/duscob/robotnav/
 ├── RobotNavApplication.java       # @SpringBootApplication entry point
+├── api/
+│   ├── NavigationRequest.java     # request record
+│   └── NavigationResponse.java    # response record
 ├── command/
 │   ├── Command.java               # functional interface
 │   ├── CommandResult.java         # record(Robot, NavigationStatus)
@@ -27,10 +34,12 @@ src/main/java/dev/duscob/robotnav/
 │   ├── TurnLeftCommand.java
 │   ├── TurnRightCommand.java
 │   └── CommandParser.java
-└── domain/
-    ├── Direction.java             # enum N/E/S/W with dx/dy + turns
-    ├── Position.java              # record(x, y)
-    ├── Robot.java                 # record(Position, Direction)
-    ├── Grid.java                  # record(width, height, Set<Position>)
-    └── NavigationStatus.java      # enum SUCCESS / STOPPED_BY_*
+├── domain/
+│   ├── Direction.java             # enum N/E/S/W with dx/dy + turns
+│   ├── Position.java              # record(x, y)
+│   ├── Robot.java                 # record(Position, Direction)
+│   ├── Grid.java                  # record(width, height, Set<Position>)
+│   └── NavigationStatus.java      # enum SUCCESS / STOPPED_BY_*
+└── service/
+    └── NavigationService.java     # orchestration + semantic validation
 ```
