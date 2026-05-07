@@ -9,11 +9,24 @@ A Spring Boot REST service that executes a sequence of motion commands for a rob
 ./mvnw spring-boot:run    # start on http://localhost:8080
 ```
 
+## Design
+
+### Command pattern
+
+Each command (`F`, `L`, `R`) is a class implementing a one-method `Command` interface. `CommandParser` maps a character to the corresponding command implementation. Adding a new command — for example `B` for backward, diagonal moves, or `J` for jump-two-cells — requires a new class and a single `case` in the parser. No other layer needs to change.
+
 ## Project layout
 
 ```
 src/main/java/dev/duscob/robotnav/
 ├── RobotNavApplication.java       # @SpringBootApplication entry point
+├── command/
+│   ├── Command.java               # functional interface
+│   ├── CommandResult.java         # record(Robot, NavigationStatus)
+│   ├── MoveForwardCommand.java
+│   ├── TurnLeftCommand.java
+│   ├── TurnRightCommand.java
+│   └── CommandParser.java
 └── domain/
     ├── Direction.java             # enum N/E/S/W with dx/dy + turns
     ├── Position.java              # record(x, y)

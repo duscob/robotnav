@@ -1,0 +1,127 @@
+package dev.duscob.robotnav.command;
+
+import dev.duscob.robotnav.domain.Direction;
+import dev.duscob.robotnav.domain.Grid;
+import dev.duscob.robotnav.domain.NavigationStatus;
+import dev.duscob.robotnav.domain.Position;
+import dev.duscob.robotnav.domain.Robot;
+import org.junit.jupiter.api.Test;
+
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class CommandsTest {
+
+    private static final Grid OPEN_5x5 = new Grid(5, 5, Set.of());
+
+    @Test
+    void moveForwardNorthIncreasesY() {
+        Robot robot = new Robot(new Position(2, 2), Direction.N);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(2, 3), result.robot().position());
+        assertEquals(Direction.N, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+
+    @Test
+    void moveForwardEastIncreasesX() {
+        Robot robot = new Robot(new Position(2, 2), Direction.E);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(3, 2), result.robot().position());
+        assertEquals(Direction.E, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+
+    @Test
+    void moveForwardSouthDecreasesY() {
+        Robot robot = new Robot(new Position(2, 2), Direction.S);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(2, 1), result.robot().position());
+        assertEquals(Direction.S, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+
+    @Test
+    void moveForwardWestDecreasesX() {
+        Robot robot = new Robot(new Position(2, 2), Direction.W);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(1, 2), result.robot().position());
+        assertEquals(Direction.W, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+
+    @Test
+    void moveForwardIntoNorthBoundaryStops() {
+        Robot robot = new Robot(new Position(2, 4), Direction.N);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(2, 4), result.robot().position());
+        assertEquals(Direction.N, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+    }
+
+    @Test
+    void moveForwardIntoEastBoundaryStops() {
+        Robot robot = new Robot(new Position(4, 2), Direction.E);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(4, 2), result.robot().position());
+        assertEquals(Direction.E, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+    }
+
+    @Test
+    void moveForwardIntoSouthBoundaryStops() {
+        Robot robot = new Robot(new Position(2, 0), Direction.S);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(2, 0), result.robot().position());
+        assertEquals(Direction.S, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+    }
+
+    @Test
+    void moveForwardIntoWestBoundaryStops() {
+        Robot robot = new Robot(new Position(0, 2), Direction.W);
+        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(0, 2), result.robot().position());
+        assertEquals(Direction.W, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+    }
+
+    @Test
+    void moveForwardIntoObstacleStops() {
+        Grid grid = new Grid(5, 5, Set.of(new Position(2, 3)));
+        Robot robot = new Robot(new Position(2, 2), Direction.N);
+        CommandResult result = new MoveForwardCommand().execute(robot, grid);
+        assertEquals(new Position(2, 2), result.robot().position());
+        assertEquals(Direction.N, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, result.status());
+    }
+
+    @Test
+    void moveForwardSucceedsPastNonBlockingObstacle() {
+        Grid grid = new Grid(5, 5, Set.of(new Position(4, 4)));
+        Robot robot = new Robot(new Position(2, 2), Direction.N);
+        CommandResult result = new MoveForwardCommand().execute(robot, grid);
+        assertEquals(new Position(2, 3), result.robot().position());
+        assertEquals(Direction.N, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+
+    @Test
+    void turnLeftRotatesDirection() {
+        Robot robot = new Robot(new Position(2, 2), Direction.N);
+        CommandResult result = new TurnLeftCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(2, 2), result.robot().position());
+        assertEquals(Direction.W, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+
+    @Test
+    void turnRightRotatesDirection() {
+        Robot robot = new Robot(new Position(2, 2), Direction.N);
+        CommandResult result = new TurnRightCommand().execute(robot, OPEN_5x5);
+        assertEquals(new Position(2, 2), result.robot().position());
+        assertEquals(Direction.E, result.robot().direction());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
+    }
+}
