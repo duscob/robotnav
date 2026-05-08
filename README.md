@@ -79,6 +79,8 @@ curl -X POST http://localhost:8080/navigate \
 {"title":"Invalid request","status":400,"detail":"Starting position is on an obstacle: Position[x=1, y=1]","instance":"/navigate"}
 ```
 
+A `demo.http` file at the project root packages these cases and a few more (mixed-obstacle paths, validation rejections, a placeholder request for ad-hoc edits) ready to send via VS Code's REST Client extension or IntelliJ's built-in HTTP Client.
+
 ## Design
 
 ### Command pattern

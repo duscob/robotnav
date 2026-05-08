@@ -1,0 +1,201 @@
+# Autonomous Robot Grid Navigator — demo requests
+#
+# Open this file in VS Code (with the "REST Client" extension by Huachao Mao)
+# or IntelliJ IDEA / WebStorm (HTTP Client is built in). Each "###" block is a
+# clickable "Send Request". Responses appear in a side panel.
+#
+# Start the server first:
+#   ./mvnw spring-boot:run
+
+@host = http://localhost:8080
+
+
+###
+# 1. Golden path
+# Start at (0,0) facing North on a 5x5 grid, no obstacles, run "FFRFF".
+# Expect: (2, 2), facing East, SUCCESS.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": "FFRFF"
+}
+
+
+###
+# 2. Stopped by obstacle
+# Obstacle at (0, 2) blocks the third forward step.
+# Expect: (0, 1), facing North, STOPPED_BY_OBSTACLE.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [{"x": 0, "y": 2}],
+  "commands": "FFF"
+}
+
+
+###
+# 3. Stopped by boundary
+# Robot starts at the top edge facing North; first F leaves the grid.
+# Expect: (0, 2), facing North, STOPPED_BY_BOUNDARY.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 3,
+  "height": 3,
+  "startX": 0,
+  "startY": 2,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": "F"
+}
+
+
+###
+# 4. Empty command string
+# Returns the start pose unchanged with SUCCESS.
+# Expect: (2, 3), facing East, SUCCESS.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 2,
+  "startY": 3,
+  "startDirection": "E",
+  "obstacles": [],
+  "commands": ""
+}
+
+
+###
+# 5. Mixed obstacles, robot threads between them
+# Obstacles are present but not on the path; movement succeeds.
+# Expect: (2, 1), facing East, SUCCESS.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [{"x": 1, "y": 0}, {"x": 3, "y": 3}, {"x": 4, "y": 4}],
+  "commands": "FRFRFF"
+}
+
+
+###
+# 6. Bean Validation rejects bad command character
+# "FXR" fails @Pattern("[FLR]*") — request never reaches the service.
+# Expect: HTTP 400 with a ProblemDetail body listing the bad field.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": "FXR"
+}
+
+
+###
+# 7. Bean Validation rejects zero width
+# width = 0 fails @Min(1).
+# Expect: HTTP 400.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 0,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": ""
+}
+
+
+###
+# 8. Service-level rejection: start position is on an obstacle
+# Passes Bean Validation but fails the service's semantic check.
+# Expect: HTTP 400 with ProblemDetail title "Invalid request" and a
+# detail message naming the offending position.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 1,
+  "startY": 1,
+  "startDirection": "N",
+  "obstacles": [{"x": 1, "y": 1}],
+  "commands": ""
+}
+
+
+###
+# 9. Service-level rejection: obstacle declared outside the grid
+# Passes Bean Validation but the service rejects the obstacle list.
+# Expect: HTTP 400 with detail "Obstacle out of grid bounds: ...".
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [{"x": 7, "y": 7}],
+  "commands": ""
+}
+
+
+###
+# 10. Editable placeholder
+# Edit the values below for ad-hoc requests. The defaults are the same
+# as case 1 — change them to whatever you want to test.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": "FFRFF"
+}
