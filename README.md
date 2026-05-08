@@ -17,13 +17,13 @@ Request body:
 
 | Field | Type | Constraints |
 |---|---|---|
-| `width` | int | ≥ 1 |
-| `height` | int | ≥ 1 |
+| `width` | int | 1 ≤ width ≤ 10,000 |
+| `height` | int | 1 ≤ height ≤ 10,000 |
 | `startX` | int | ≥ 0, must be in grid |
 | `startY` | int | ≥ 0, must be in grid |
 | `startDirection` | `"N"`\|`"E"`\|`"S"`\|`"W"` | required |
-| `obstacles` | array of `{x, y}` | each cell must be in grid |
-| `commands` | string | only `F`, `L`, `R`; empty allowed |
+| `obstacles` | array of `{x, y}` | each cell must be in grid; up to 1,000,000 entries |
+| `commands` | string | only `F`, `L`, `R`; up to 1,000,000 chars; empty allowed |
 
 Response body:
 
@@ -91,6 +91,10 @@ Each command (`F`, `L`, `R`) is a class implementing a one-method `Command` inte
 - **Semantic validation in `NavigationService`** rejects requests that pass shape checks but violate domain rules — start out of grid, start on an obstacle, obstacle outside grid — by throwing `IllegalArgumentException`. `GlobalExceptionHandler` maps it to HTTP 400 with a ProblemDetail body.
 
 This split lets unit tests of the service construct deliberately broken requests with `new NavigationRequest(...)` directly, no Spring container needed, while the controller test still exercises the full edge-of-system flow.
+
+## What I'd improve with more time
+
+- **Deployment-level hardening.** The request-shape bounds in `NavigationRequest` cap the worst-case allocation per request, but a real deployment would also need explicit HTTP body size limits, request timeouts, connection and thread pool sizing, and rate limiting at the edge for DDoS mitigation.
 
 ## Project layout
 
