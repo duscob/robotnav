@@ -13,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -49,18 +48,15 @@ public class NavigationService {
         if (request.width() <= 0 || request.height() <= 0) {
             throw new IllegalArgumentException("Grid dimensions must be positive");
         }
-        Set<Position> obstacles = new HashSet<>();
-        if (request.obstacles() != null) {
-            for (Position p : request.obstacles()) {
-                if (p.x() < 0 || p.y() < 0
-                    || p.x() >= request.width() || p.y() >= request.height()) {
-                    throw new IllegalArgumentException(
-                        "Obstacle out of grid bounds: " + p);
-                }
-                obstacles.add(p);
+        List<Position> input = request.obstacles() != null ? request.obstacles() : List.of();
+        for (Position p : input) {
+            if (p.x() < 0 || p.y() < 0
+                || p.x() >= request.width() || p.y() >= request.height()) {
+                throw new IllegalArgumentException(
+                    "Obstacle out of grid bounds: " + p);
             }
         }
-        return new Grid(request.width(), request.height(), Set.copyOf(obstacles));
+        return new Grid(request.width(), request.height(), Set.copyOf(input));
     }
 
     private void validateStart(Robot robot, Grid grid) {
