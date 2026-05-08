@@ -15,9 +15,9 @@ public final class CommandParser {
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
             commands.add(switch (c) {
-                case 'F' -> new MoveForwardCommand();
-                case 'L' -> new TurnLeftCommand();
-                case 'R' -> new TurnRightCommand();
+                case 'F' -> MoveForwardCommand.INSTANCE;
+                case 'L' -> TurnLeftCommand.INSTANCE;
+                case 'R' -> TurnRightCommand.INSTANCE;
                 default -> throw new IllegalArgumentException(
                     "Unknown command character at index " + i + ": '" + c + "'");
             });

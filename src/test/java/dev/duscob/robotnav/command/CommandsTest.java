@@ -18,7 +18,7 @@ class CommandsTest {
     @Test
     void moveForwardNorthIncreasesY() {
         Robot robot = new Robot(new Position(2, 2), Direction.N);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(2, 3), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());
@@ -27,7 +27,7 @@ class CommandsTest {
     @Test
     void moveForwardEastIncreasesX() {
         Robot robot = new Robot(new Position(2, 2), Direction.E);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(3, 2), result.robot().position());
         assertEquals(Direction.E, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());
@@ -36,7 +36,7 @@ class CommandsTest {
     @Test
     void moveForwardSouthDecreasesY() {
         Robot robot = new Robot(new Position(2, 2), Direction.S);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(2, 1), result.robot().position());
         assertEquals(Direction.S, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());
@@ -45,7 +45,7 @@ class CommandsTest {
     @Test
     void moveForwardWestDecreasesX() {
         Robot robot = new Robot(new Position(2, 2), Direction.W);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(1, 2), result.robot().position());
         assertEquals(Direction.W, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());
@@ -54,7 +54,7 @@ class CommandsTest {
     @Test
     void moveForwardIntoNorthBoundaryStops() {
         Robot robot = new Robot(new Position(2, 4), Direction.N);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(2, 4), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
@@ -63,7 +63,7 @@ class CommandsTest {
     @Test
     void moveForwardIntoEastBoundaryStops() {
         Robot robot = new Robot(new Position(4, 2), Direction.E);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(4, 2), result.robot().position());
         assertEquals(Direction.E, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
@@ -72,7 +72,7 @@ class CommandsTest {
     @Test
     void moveForwardIntoSouthBoundaryStops() {
         Robot robot = new Robot(new Position(2, 0), Direction.S);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(2, 0), result.robot().position());
         assertEquals(Direction.S, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
@@ -81,7 +81,7 @@ class CommandsTest {
     @Test
     void moveForwardIntoWestBoundaryStops() {
         Robot robot = new Robot(new Position(0, 2), Direction.W);
-        CommandResult result = new MoveForwardCommand().execute(robot, OPEN_5x5);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(0, 2), result.robot().position());
         assertEquals(Direction.W, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
@@ -91,7 +91,7 @@ class CommandsTest {
     void moveForwardIntoObstacleStops() {
         Grid grid = new Grid(5, 5, Set.of(new Position(2, 3)));
         Robot robot = new Robot(new Position(2, 2), Direction.N);
-        CommandResult result = new MoveForwardCommand().execute(robot, grid);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, grid);
         assertEquals(new Position(2, 2), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, result.status());
@@ -101,7 +101,7 @@ class CommandsTest {
     void moveForwardSucceedsPastNonBlockingObstacle() {
         Grid grid = new Grid(5, 5, Set.of(new Position(4, 4)));
         Robot robot = new Robot(new Position(2, 2), Direction.N);
-        CommandResult result = new MoveForwardCommand().execute(robot, grid);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, grid);
         assertEquals(new Position(2, 3), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());
@@ -110,7 +110,7 @@ class CommandsTest {
     @Test
     void turnLeftRotatesDirection() {
         Robot robot = new Robot(new Position(2, 2), Direction.N);
-        CommandResult result = new TurnLeftCommand().execute(robot, OPEN_5x5);
+        CommandResult result = TurnLeftCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(2, 2), result.robot().position());
         assertEquals(Direction.W, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());
@@ -119,7 +119,7 @@ class CommandsTest {
     @Test
     void turnRightRotatesDirection() {
         Robot robot = new Robot(new Position(2, 2), Direction.N);
-        CommandResult result = new TurnRightCommand().execute(robot, OPEN_5x5);
+        CommandResult result = TurnRightCommand.INSTANCE.execute(robot, OPEN_5x5);
         assertEquals(new Position(2, 2), result.robot().position());
         assertEquals(Direction.E, result.robot().direction());
         assertEquals(NavigationStatus.SUCCESS, result.status());

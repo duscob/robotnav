@@ -7,6 +7,10 @@ import dev.duscob.robotnav.domain.Robot;
 
 public final class MoveForwardCommand implements Command {
 
+    public static final MoveForwardCommand INSTANCE = new MoveForwardCommand();
+
+    private MoveForwardCommand() {}
+
     @Override
     public CommandResult execute(Robot robot, Grid grid) {
         Position next = new Position(

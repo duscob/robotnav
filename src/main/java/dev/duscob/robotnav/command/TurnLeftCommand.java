@@ -6,6 +6,10 @@ import dev.duscob.robotnav.domain.Robot;
 
 public final class TurnLeftCommand implements Command {
 
+    public static final TurnLeftCommand INSTANCE = new TurnLeftCommand();
+
+    private TurnLeftCommand() {}
+
     @Override
     public CommandResult execute(Robot robot, Grid grid) {
         return new CommandResult(
