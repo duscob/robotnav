@@ -14,18 +14,9 @@ public final class MoveForwardCommand implements Command {
     @Override
     public CommandResult execute(Robot robot, Grid grid) {
         Position next = new Position(
-            robot.position().x() + robot.direction().dx(),
-            robot.position().y() + robot.direction().dy()
+            Math.floorMod(robot.position().x() + robot.direction().dx(), grid.width()),
+            Math.floorMod(robot.position().y() + robot.direction().dy(), grid.height())
         );
-
-        if (!grid.isInBounds(next)) {
-            if (0 <= next.x() && next.x() < grid.width()) {
-                next = new Position(next.x(), next.y() < 0 ? grid.height() - 1 : 0);
-            }
-            else {
-                next = new Position(next.x() < 0 ? grid.width() - 1 : 0, next.y());
-            }
-        }
         if (grid.hasObstacleAt(next)) {
             return new CommandResult(robot, NavigationStatus.STOPPED_BY_OBSTACLE);
         }
