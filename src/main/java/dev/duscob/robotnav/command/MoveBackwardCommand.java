@@ -19,7 +19,12 @@ public final class MoveBackwardCommand implements Command {
         );
 
         if (!grid.isInBounds(next)) {
-            return new CommandResult(robot, NavigationStatus.STOPPED_BY_BOUNDARY);
+            if (0 <= next.x() && next.x() < grid.width()) {
+                next = new Position(next.x(), next.y() < 0 ? grid.height() - 1 : 0);
+            }
+            else {
+                next = new Position(next.x() < 0 ? grid.width() - 1 : 0, next.y());
+            }
         }
         if (grid.hasObstacleAt(next)) {
             return new CommandResult(robot, NavigationStatus.STOPPED_BY_OBSTACLE);

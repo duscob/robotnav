@@ -204,7 +204,27 @@ Content-Type: application/json
 
 
 ###
-# 11. Editable placeholder
+# 11. Wrap-around at the south edge
+# Robot at the bottom row facing South; F wraps to the top row.
+# Orientation is unchanged.
+# Expect: (0, 4), facing South, SUCCESS.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "S",
+  "obstacles": [],
+  "commands": "F"
+}
+
+
+###
+# 12. Editable placeholder
 # Edit the values below for ad-hoc requests. The defaults are the same
 # as case 1 — change them to whatever you want to test.
 

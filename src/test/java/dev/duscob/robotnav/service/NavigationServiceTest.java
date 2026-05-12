@@ -40,14 +40,14 @@ class NavigationServiceTest {
     }
 
     @Test
-    void backwardAtBoundaryStopsByBoundary() {
+    void backwardAtSouthEdgeWrapsToNorthEdge() {
         NavigationRequest req = new NavigationRequest(
                 5, 5, 0, 0, Direction.N, List.of(), "B");
         NavigationResponse res = service.execute(req);
         assertEquals(0, res.x());
-        assertEquals(0, res.y());
+        assertEquals(4, res.y());
         assertEquals(Direction.N, res.direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, res.status());
+        assertEquals(NavigationStatus.SUCCESS, res.status());
     }
 
     @Test
@@ -64,14 +64,14 @@ class NavigationServiceTest {
     }
 
     @Test
-    void boundaryStopsAtFirstStep() {
+    void forwardAtNorthEdgeWrapsToSouthEdge() {
         NavigationRequest req = new NavigationRequest(
             3, 3, 0, 2, Direction.N, List.of(), "F");
         NavigationResponse res = service.execute(req);
         assertEquals(0, res.x());
-        assertEquals(2, res.y());
+        assertEquals(0, res.y());
         assertEquals(Direction.N, res.direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, res.status());
+        assertEquals(NavigationStatus.SUCCESS, res.status());
     }
 
     @Test

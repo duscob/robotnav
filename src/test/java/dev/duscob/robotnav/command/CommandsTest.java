@@ -52,39 +52,39 @@ class CommandsTest {
     }
 
     @Test
-    void moveForwardIntoNorthBoundaryStops() {
+    void moveForwardWrapsAcrossNorthEdge() {
         Robot robot = new Robot(new Position(2, 4), Direction.N);
         CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(2, 4), result.robot().position());
+        assertEquals(new Position(2, 0), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
-    void moveForwardIntoEastBoundaryStops() {
+    void moveForwardWrapsAcrossEastEdge() {
         Robot robot = new Robot(new Position(4, 2), Direction.E);
         CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(4, 2), result.robot().position());
+        assertEquals(new Position(0, 2), result.robot().position());
         assertEquals(Direction.E, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
-    void moveForwardIntoSouthBoundaryStops() {
+    void moveForwardWrapsAcrossSouthEdge() {
         Robot robot = new Robot(new Position(2, 0), Direction.S);
         CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(2, 0), result.robot().position());
+        assertEquals(new Position(2, 4), result.robot().position());
         assertEquals(Direction.S, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
-    void moveForwardIntoWestBoundaryStops() {
+    void moveForwardWrapsAcrossWestEdge() {
         Robot robot = new Robot(new Position(0, 2), Direction.W);
         CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(0, 2), result.robot().position());
+        assertEquals(new Position(4, 2), result.robot().position());
         assertEquals(Direction.W, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
@@ -93,6 +93,16 @@ class CommandsTest {
         Robot robot = new Robot(new Position(2, 2), Direction.N);
         CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, grid);
         assertEquals(new Position(2, 2), result.robot().position());
+        assertEquals(Direction.N, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, result.status());
+    }
+
+    @Test
+    void moveForwardWrapsIntoObstacleStops() {
+        Grid grid = new Grid(5, 5, Set.of(new Position(2, 0)));
+        Robot robot = new Robot(new Position(2, 4), Direction.N);
+        CommandResult result = MoveForwardCommand.INSTANCE.execute(robot, grid);
+        assertEquals(new Position(2, 4), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, result.status());
     }
@@ -144,39 +154,39 @@ class CommandsTest {
     }
 
     @Test
-    void moveBackwardIntoSouthBoundaryStops() {
+    void moveBackwardWrapsAcrossSouthEdge() {
         Robot robot = new Robot(new Position(2, 0), Direction.N);
         CommandResult result = MoveBackwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(2, 0), result.robot().position());
+        assertEquals(new Position(2, 4), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
-    void moveBackwardIntoWestBoundaryStops() {
+    void moveBackwardWrapsAcrossWestEdge() {
         Robot robot = new Robot(new Position(0, 2), Direction.E);
         CommandResult result = MoveBackwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(0, 2), result.robot().position());
+        assertEquals(new Position(4, 2), result.robot().position());
         assertEquals(Direction.E, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
-    void moveBackwardIntoNorthBoundaryStops() {
+    void moveBackwardWrapsAcrossNorthEdge() {
         Robot robot = new Robot(new Position(2, 4), Direction.S);
         CommandResult result = MoveBackwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(2, 4), result.robot().position());
+        assertEquals(new Position(2, 0), result.robot().position());
         assertEquals(Direction.S, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
-    void moveBackwardIntoEastBoundaryStops() {
+    void moveBackwardWrapsAcrossEastEdge() {
         Robot robot = new Robot(new Position(4, 2), Direction.W);
         CommandResult result = MoveBackwardCommand.INSTANCE.execute(robot, OPEN_5x5);
-        assertEquals(new Position(4, 2), result.robot().position());
+        assertEquals(new Position(0, 2), result.robot().position());
         assertEquals(Direction.W, result.robot().direction());
-        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, result.status());
+        assertEquals(NavigationStatus.SUCCESS, result.status());
     }
 
     @Test
@@ -185,6 +195,16 @@ class CommandsTest {
         Robot robot = new Robot(new Position(2, 2), Direction.N);
         CommandResult result = MoveBackwardCommand.INSTANCE.execute(robot, grid);
         assertEquals(new Position(2, 2), result.robot().position());
+        assertEquals(Direction.N, result.robot().direction());
+        assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, result.status());
+    }
+
+    @Test
+    void moveBackwardWrapsIntoObstacleStops() {
+        Grid grid = new Grid(5, 5, Set.of(new Position(2, 4)));
+        Robot robot = new Robot(new Position(2, 0), Direction.N);
+        CommandResult result = MoveBackwardCommand.INSTANCE.execute(robot, grid);
+        assertEquals(new Position(2, 0), result.robot().position());
         assertEquals(Direction.N, result.robot().direction());
         assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, result.status());
     }
