@@ -7,7 +7,7 @@ A Spring Boot REST service that simulates a robot executing motion commands on a
 - **Grid**: rectangular `W × H` with `(0, 0)` at the bottom-left and `(W − 1, H − 1)` at the top-right.
 - **Robot**: has a position `(x, y)` and a cardinal direction (`N`, `E`, `S`, `W`).
 - **Obstacles**: arbitrary cells the robot cannot enter.
-- **Commands**: `F` advances one cell forward, `L` turns 90° counter-clockwise, `R` turns 90° clockwise.
+- **Commands**: `F` advances one cell forward, `B` steps one cell backward without changing orientation, `L` turns 90° counter-clockwise, `R` turns 90° clockwise. A positive integer prefix repeats the following command: `5F` is equivalent to `FFFFF`, `2F1L3F` mixes prefixed and bare commands. Prefixes are capped at 9999. Each expanded command is independently interruptible — a prefixed run that hits an obstacle halts at the cell before.
 - **Halt semantics**: the robot stays in place when a forward step would leave the grid or hit an obstacle.
 - **Response status**: `SUCCESS`, `STOPPED_BY_OBSTACLE`, or `STOPPED_BY_BOUNDARY`.
 
@@ -25,7 +25,7 @@ Request body:
 | `startY` | int | ≥ 0, must be in grid |
 | `startDirection` | `"N"`\|`"E"`\|`"S"`\|`"W"` | required |
 | `obstacles` | array of `{x, y}` | each cell must be in grid; up to 1,000,000 entries |
-| `commands` | string | only `F`, `L`, `R`; up to 1,000,000 chars; empty allowed |
+| `commands` | string | tokens drawn from `F`, `B`, `L`, `R`, each optionally preceded by a positive integer prefix (1–9999) that repeats it; up to 1,000,000 chars; empty allowed |
 
 Example:
 
@@ -119,7 +119,7 @@ Each `POST /navigate` request flows through the system as follows:
 
 1. **Validation** at the controller boundary rejects negative dimensions, missing fields, illegal command characters, and oversized inputs before the service runs.
 2. **`NavigationService`** builds a `Grid` from the request — validating that obstacles fall inside the grid — and an initial `Robot` from the starting pose, validating that the start position is in bounds and not on an obstacle.
-3. **`CommandParser`** maps each character of the command string to the corresponding `Command` singleton (`F` → `MoveForwardCommand`, `L` → `TurnLeftCommand`, `R` → `TurnRightCommand`).
+3. **`CommandParser`** scans the command string left-to-right. Each token is an optional positive integer prefix followed by a single command character; a bare character is a prefix of one. The parser maps the character to its corresponding `Command` singleton (`F` → `MoveForwardCommand`, `B` → `MoveBackwardCommand`, `L` → `TurnLeftCommand`, `R` → `TurnRightCommand`) and emits the singleton `n` times. Shared bounds in `CommandLimits` cap any single prefix at 9999, with a static initializer keeping the regex digit-count and numeric cap in lockstep.
 4. **The service iterates** the parsed commands, threading the robot state through them. Each `Command.execute` returns a new `Robot` plus a status; the service halts on the first non-`SUCCESS` status.
 5. **The service returns** a `NavigationResponse` with the final position, direction, and execution status.
 
@@ -127,7 +127,7 @@ Execution is O(*m*) in the number of commands, with one O(1) `HashSet` lookup pe
 
 ### Command pattern
 
-Each command (`F`, `L`, `R`) is a stateless class implementing a one-method `Command` interface:
+Each command (`F`, `B`, `L`, `R`) is a stateless class implementing a one-method `Command` interface:
 
 ```java
 @FunctionalInterface
