@@ -17,5 +17,5 @@ public record NavigationRequest(
     @Min(0) int startY,
     @NotNull Direction startDirection,
     @Size(max = 1_000_000) List<Position> obstacles,
-    @NotNull @Pattern(regexp = "[FLR]*") @Size(max = 1_000_000) String commands
+    @NotNull @Pattern(regexp = "[FBLR]*") @Size(max = 1_000_000) String commands
 ) {}

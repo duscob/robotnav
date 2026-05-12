@@ -183,7 +183,28 @@ Content-Type: application/json
 
 
 ###
-# 10. Editable placeholder
+# 10. Backward command (B)
+# Same start as case 1, plus a trailing B to step one cell backward
+# without changing orientation.
+# Walk: F (0,1,N) F (0,2,N) R (0,2,E) F (1,2,E) F (2,2,E) B (1,2,E).
+# Expect: (1, 2), facing East, SUCCESS.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 5,
+  "height": 5,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": "FFRFFB"
+}
+
+
+###
+# 11. Editable placeholder
 # Edit the values below for ad-hoc requests. The defaults are the same
 # as case 1 — change them to whatever you want to test.
 
@@ -199,3 +220,4 @@ Content-Type: application/json
   "obstacles": [],
   "commands": "FFRFF"
 }
+

@@ -24,6 +24,19 @@ class CommandParserTest {
     }
 
     @Test
+    void parsesValidSequenceWithBackwardsCommand() {
+        List<Command> commands = CommandParser.parse("FLRFFLB");
+        assertEquals(7, commands.size());
+        assertInstanceOf(MoveForwardCommand.class, commands.get(0));
+        assertInstanceOf(TurnLeftCommand.class, commands.get(1));
+        assertInstanceOf(TurnRightCommand.class, commands.get(2));
+        assertInstanceOf(MoveForwardCommand.class, commands.get(3));
+        assertInstanceOf(MoveForwardCommand.class, commands.get(4));
+        assertInstanceOf(TurnLeftCommand.class, commands.get(5));
+        assertInstanceOf(MoveBackwardCommand.class, commands.get(6));
+    }
+
+    @Test
     void parsesEmptyStringToEmptyList() {
         List<Command> commands = CommandParser.parse("");
         assertTrue(commands.isEmpty());

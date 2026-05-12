@@ -16,6 +16,7 @@ public final class CommandParser {
             char c = input.charAt(i);
             commands.add(switch (c) {
                 case 'F' -> MoveForwardCommand.INSTANCE;
+                case 'B' -> MoveBackwardCommand.INSTANCE;
                 case 'L' -> TurnLeftCommand.INSTANCE;
                 case 'R' -> TurnRightCommand.INSTANCE;
                 default -> throw new IllegalArgumentException(

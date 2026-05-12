@@ -29,6 +29,28 @@ class NavigationServiceTest {
     }
 
     @Test
+    void backwardCommandReversesPosition() {
+        NavigationRequest req = new NavigationRequest(
+                5, 5, 0, 0, Direction.N, List.of(), "FFBB");
+        NavigationResponse res = service.execute(req);
+        assertEquals(0, res.x());
+        assertEquals(0, res.y());
+        assertEquals(Direction.N, res.direction());
+        assertEquals(NavigationStatus.SUCCESS, res.status());
+    }
+
+    @Test
+    void backwardAtBoundaryStopsByBoundary() {
+        NavigationRequest req = new NavigationRequest(
+                5, 5, 0, 0, Direction.N, List.of(), "B");
+        NavigationResponse res = service.execute(req);
+        assertEquals(0, res.x());
+        assertEquals(0, res.y());
+        assertEquals(Direction.N, res.direction());
+        assertEquals(NavigationStatus.STOPPED_BY_BOUNDARY, res.status());
+    }
+
+    @Test
     void obstacleInPathStopsBeforeObstacle() {
         NavigationRequest req = new NavigationRequest(
             5, 5, 0, 0, Direction.N,
