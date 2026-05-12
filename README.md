@@ -4,12 +4,13 @@ A Spring Boot REST service that simulates a robot executing motion commands on a
 
 ## Concepts
 
-- **Grid**: rectangular `W × H` with `(0, 0)` at the bottom-left and `(W − 1, H − 1)` at the top-right.
+- **Grid**: `W × H` with `(0, 0)` at the bottom-left and `(W − 1, H − 1)` at the top-right. The grid is a continuous surface (a torus): moves that go past one edge wrap to the opposite edge.
 - **Robot**: has a position `(x, y)` and a cardinal direction (`N`, `E`, `S`, `W`).
 - **Obstacles**: arbitrary cells the robot cannot enter.
-- **Commands**: `F` advances one cell forward, `L` turns 90° counter-clockwise, `R` turns 90° clockwise.
-- **Halt semantics**: the robot stays in place when a forward step would leave the grid or hit an obstacle.
-- **Response status**: `SUCCESS`, `STOPPED_BY_OBSTACLE`, or `STOPPED_BY_BOUNDARY`.
+- **Commands**: `F` advances one cell forward, `B` steps one cell backward without changing orientation, `L` turns 90° counter-clockwise, `R` turns 90° clockwise.
+- **Wrap semantics**: a forward or backward move that crosses an edge lands on the opposite edge. Orientation is unchanged.
+- **Halt semantics**: the robot stays in place when the destination (after any wrap) is an obstacle.
+- **Response status**: `SUCCESS` or `STOPPED_BY_OBSTACLE`.
 
 ## API
 
@@ -25,7 +26,7 @@ Request body:
 | `startY` | int | ≥ 0, must be in grid |
 | `startDirection` | `"N"`\|`"E"`\|`"S"`\|`"W"` | required |
 | `obstacles` | array of `{x, y}` | each cell must be in grid; up to 1,000,000 entries |
-| `commands` | string | only `F`, `L`, `R`; up to 1,000,000 chars; empty allowed |
+| `commands` | string | only `F`, `B`, `L`, `R`; up to 1,000,000 chars; empty allowed |
 
 Example:
 
@@ -48,7 +49,7 @@ Response body:
 | `x` | int | robot's final x coordinate |
 | `y` | int | robot's final y coordinate |
 | `direction` | `"N"`\|`"E"`\|`"S"`\|`"W"` | robot's final direction |
-| `status` | `"SUCCESS"`\|`"STOPPED_BY_OBSTACLE"`\|`"STOPPED_BY_BOUNDARY"` | execution outcome |
+| `status` | `"SUCCESS"`\|`"STOPPED_BY_OBSTACLE"` | execution outcome |
 
 Example:
 
@@ -87,7 +88,7 @@ curl -X POST http://localhost:8080/navigate \
 {"x":0,"y":1,"direction":"N","status":"STOPPED_BY_OBSTACLE"}
 ```
 
-**Stopped by boundary** — robot at the top edge facing north:
+**Wrap-around** — robot at the top edge facing north steps off the edge and lands on the bottom row:
 
 ```bash
 curl -X POST http://localhost:8080/navigate \
@@ -95,7 +96,7 @@ curl -X POST http://localhost:8080/navigate \
     -d '{"width":3,"height":3,"startX":0,"startY":2,"startDirection":"N","obstacles":[],"commands":"F"}'
 ```
 ```json
-{"x":0,"y":2,"direction":"N","status":"STOPPED_BY_BOUNDARY"}
+{"x":0,"y":0,"direction":"N","status":"SUCCESS"}
 ```
 
 **Bad input** returns HTTP 400 with an RFC 7807 ProblemDetail body. Shape problems are caught at the request boundary; semantic problems (start on obstacle, obstacle outside grid, etc.) are caught in the service:
@@ -166,7 +167,7 @@ This split lets unit tests of the service construct deliberately broken requests
 ## Assumptions
 
 - **Empty command string is valid** and returns the start pose with `SUCCESS`. The more permissive contract is the safer default.
-- **Robot stays in place when stopped.** A halted move changes neither position nor direction; the response reports the cell *before* the obstacle or boundary.
+- **Robot stays in place when stopped.** A halted move changes neither position nor direction; the response reports the cell *before* the obstacle, even when that obstacle lies across a wrap.
 - **Obstacles outside the grid are rejected** at the boundary (HTTP 400) rather than silently ignored. Ambiguous input is rejected explicitly so the service never operates on it.
 - **Duplicate obstacles are deduplicated silently.** Sending the same obstacle coordinate twice is treated the same as sending it once.
 

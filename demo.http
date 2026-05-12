@@ -49,9 +49,10 @@ Content-Type: application/json
 
 
 ###
-# 3. Stopped by boundary
-# Robot starts at the top edge facing North; first F leaves the grid.
-# Expect: (0, 2), facing North, STOPPED_BY_BOUNDARY.
+# 3. Wrap-around at the north edge
+# Robot starts at the top edge facing North; F steps off the edge and
+# lands on the bottom row. Orientation is unchanged.
+# Expect: (0, 0), facing North, SUCCESS.
 
 POST {{host}}/navigate
 Content-Type: application/json
