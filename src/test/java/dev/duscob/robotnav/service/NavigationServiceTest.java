@@ -51,6 +51,41 @@ class NavigationServiceTest {
     }
 
     @Test
+    void prefixedForwardExpandsToMultipleSteps() {
+        NavigationRequest req = new NavigationRequest(
+                10, 10, 0, 0, Direction.N, List.of(), "5F");
+        NavigationResponse res = service.execute(req);
+        assertEquals(0, res.x());
+        assertEquals(5, res.y());
+        assertEquals(Direction.N, res.direction());
+        assertEquals(NavigationStatus.SUCCESS, res.status());
+    }
+
+    @Test
+    void prefixedForwardInterruptedByObstacleStopsAtCellBefore() {
+        NavigationRequest req = new NavigationRequest(
+                15, 15, 0, 0, Direction.N,
+                List.of(new Position(0, 4)),
+                "10F");
+        NavigationResponse res = service.execute(req);
+        assertEquals(0, res.x());
+        assertEquals(3, res.y());
+        assertEquals(Direction.N, res.direction());
+        assertEquals(NavigationStatus.STOPPED_BY_OBSTACLE, res.status());
+    }
+
+    @Test
+    void mixedPrefixedAndBareSequenceReachesExpectedPose() {
+        NavigationRequest req = new NavigationRequest(
+                10, 10, 0, 0, Direction.N, List.of(), "3F1R2F");
+        NavigationResponse res = service.execute(req);
+        assertEquals(2, res.x());
+        assertEquals(3, res.y());
+        assertEquals(Direction.E, res.direction());
+        assertEquals(NavigationStatus.SUCCESS, res.status());
+    }
+
+    @Test
     void obstacleInPathStopsBeforeObstacle() {
         NavigationRequest req = new NavigationRequest(
             5, 5, 0, 0, Direction.N,

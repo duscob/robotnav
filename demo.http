@@ -204,7 +204,27 @@ Content-Type: application/json
 
 
 ###
-# 11. Editable placeholder
+# 11. Numeric prefix multiplier
+# Start at (0,0) facing North on a 15x15 grid, no obstacles, run "10F".
+# The parser expands the prefix into ten individual forward commands.
+# Expect: (0, 10), facing North, SUCCESS.
+
+POST {{host}}/navigate
+Content-Type: application/json
+
+{
+  "width": 15,
+  "height": 15,
+  "startX": 0,
+  "startY": 0,
+  "startDirection": "N",
+  "obstacles": [],
+  "commands": "10F"
+}
+
+
+###
+# 12. Editable placeholder
 # Edit the values below for ad-hoc requests. The defaults are the same
 # as case 1 — change them to whatever you want to test.
 

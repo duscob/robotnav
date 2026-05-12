@@ -1,5 +1,6 @@
 package dev.duscob.robotnav.api;
 
+import dev.duscob.robotnav.command.CommandLimits;
 import dev.duscob.robotnav.domain.Direction;
 import dev.duscob.robotnav.domain.Position;
 import jakarta.validation.constraints.Max;
@@ -17,5 +18,5 @@ public record NavigationRequest(
     @Min(0) int startY,
     @NotNull Direction startDirection,
     @Size(max = 1_000_000) List<Position> obstacles,
-    @NotNull @Pattern(regexp = "[FBLR]*") @Size(max = 1_000_000) String commands
+    @NotNull @Pattern(regexp = CommandLimits.COMMANDS_REGEX) @Size(max = 1_000_000) String commands
 ) {}

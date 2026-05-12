@@ -54,4 +54,55 @@ class CommandParserTest {
         assertTrue(ex.getMessage().contains("index 1"));
         assertTrue(ex.getMessage().contains("'X'"));
     }
+
+    @Test
+    void parsesSinglePrefix() {
+        List<Command> commands = CommandParser.parse("5F");
+        assertEquals(5, commands.size());
+        for (int i = 0; i < 5; i++) {
+            assertInstanceOf(MoveForwardCommand.class, commands.get(i));
+        }
+    }
+
+    @Test
+    void parsesMultiDigitPrefix() {
+        List<Command> commands = CommandParser.parse("12F");
+        assertEquals(12, commands.size());
+        for (int i = 0; i < 12; i++) {
+            assertInstanceOf(MoveForwardCommand.class, commands.get(i));
+        }
+    }
+
+    @Test
+    void parsesMixedPrefixAndBareCommands() {
+        List<Command> commands = CommandParser.parse("2F1L3F");
+        assertEquals(6, commands.size());
+        assertInstanceOf(MoveForwardCommand.class, commands.get(0));
+        assertInstanceOf(MoveForwardCommand.class, commands.get(1));
+        assertInstanceOf(TurnLeftCommand.class, commands.get(2));
+        assertInstanceOf(MoveForwardCommand.class, commands.get(3));
+        assertInstanceOf(MoveForwardCommand.class, commands.get(4));
+        assertInstanceOf(MoveForwardCommand.class, commands.get(5));
+    }
+
+    @Test
+    void parsesZeroPrefixAsNoOp() {
+        List<Command> commands = CommandParser.parse("0F");
+        assertTrue(commands.isEmpty());
+    }
+
+    @Test
+    void rejectsPrefixWithoutCommand() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+            () -> CommandParser.parse("5"));
+        assertTrue(ex.getMessage().toLowerCase().contains("not followed by a command"));
+    }
+
+    @Test
+    void rejectsPrefixWithTooManyDigits() {
+        String tooManyDigits = "9".repeat(CommandLimits.MAX_REPEAT_DIGITS + 1) + "F";
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+            () -> CommandParser.parse(tooManyDigits));
+        assertTrue(ex.getMessage().toLowerCase().contains("digits"));
+    }
 }
